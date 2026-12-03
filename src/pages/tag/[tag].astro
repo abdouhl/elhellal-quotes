@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import { QuoteRow } from "../../components/QuoteCard";
 import AdUnit from "../../components/AdUnit.astro";
+import RailAd from "../../components/RailAd.astro";
 import { adAfterRow, LIST_AD_SLOTS } from "../../utils/ads";
 import BreadcrumbSchema from "../../components/schema/BreadcrumbSchema.astro";
 import QuoteSchema from "../../components/schema/QuoteSchema.astro";
@@ -107,6 +108,7 @@ const breadcrumbs = [
       )}
     </header>
 
+    <RailAd show={quotes.length >= 6}>
     <section aria-label={`اقتباسات عن ${label}`}>
       <ul role="list" class="quote-row-list">
         {quotes.map((quote, i) => (
@@ -119,6 +121,7 @@ const breadcrumbs = [
         ))}
       </ul>
     </section>
+    </RailAd>
 
     {pages > 1 && (
       <nav class="pager" aria-label="التنقل بين الصفحات">

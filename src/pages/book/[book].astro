@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import { QuoteRow } from "../../components/QuoteCard";
 import AdUnit from "../../components/AdUnit.astro";
+import RailAd from "../../components/RailAd.astro";
 import { adAfterRow, LIST_AD_SLOTS } from "../../utils/ads";
 import BreadcrumbSchema from "../../components/schema/BreadcrumbSchema.astro";
 import QuoteSchema from "../../components/schema/QuoteSchema.astro";
@@ -137,6 +138,7 @@ const breadcrumbs = [
       </div>
     </header>
 
+    <RailAd show={quotes.length >= 6}>
     <section class="section" aria-label={`اقتباسات من كتاب ${book}`}>
       <div class="section-head">
         <h2>اقتباسات من «{book}»</h2>
@@ -153,6 +155,7 @@ const breadcrumbs = [
         ))}
       </ul>
     </section>
+    </RailAd>
 
     {otherBooksByAuthor.length > 0 && (
       <section class="section" aria-label={`كتب أخرى لـ ${author}`}>

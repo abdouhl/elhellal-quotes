@@ -1,0 +1,66 @@
+---
+// Wide-desktop layout with a sticky 300px ad rail beside the content. The side
+// margins are empty on big screens, and a sticky rail stays in view the whole
+// time the reader is on the page (viewability is what advertisers bid on).
+// Below the breakpoint the rail is display:none, so the lazy loader drops its
+// <ins> and no request is made on phones/tablets.
+//
+// The <aside> comes first in the DOM on purpose: adsbygoogle.push({}) fills the
+// first unprocessed <ins> in document order, so if the rail came after the
+// in-list ads, its (immediately visible) request would also fire every list ad
+// above it and defeat the lazy loading. The grid puts it visually on the side.
+import AdUnit from "./AdUnit.astro";
+import { RAIL_AD_SLOT } from "../utils/ads";
+
+export interface Props {
+    /** Render the rail only when there's enough content beside it. */
+    show?: boolean;
+}
+
+const { show = true } = Astro.props;
+---
+
+{show ? (
+    <div class="with-rail">
+        <aside class="rail" aria-label="إعلان">
+            <div class="rail-sticky">
+                <AdUnit slot={RAIL_AD_SLOT} format="vertical" minHeight={600} />
+            </div>
+        </aside>
+        <div class="with-rail-main"><slot /></div>
+    </div>
+) : (
+    <slot />
+)}
+
+<style>
+    .rail { display: none; }
+
+    @media (min-width: 1180px) {
+        .with-rail {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            column-gap: 32px;
+            align-items: stretch;
+        }
+        .with-rail-main { grid-column: 1; grid-row: 1; min-width: 0; }
+        .rail { display: block; grid-column: 2; grid-row: 1; }
+        .rail-sticky {
+            position: sticky;
+            top: 88px; /* below the sticky site header */
+        }
+    }
+
+    /* No ads on this page (noindex, framed by the app, blocker): give the
+       content its full width back instead of leaving an empty column. */
+    :global(html[data-no-ads]) .with-rail,
+    :global(html[data-ads-blocked]) .with-rail,
+    :global(html[data-embedded]) .with-rail {
+        display: block;
+    }
+    :global(html[data-no-ads]) .rail,
+    :global(html[data-ads-blocked]) .rail,
+    :global(html[data-embedded]) .rail {
+        display: none;
+    }
+</style>

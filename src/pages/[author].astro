@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import { QuoteRow } from "../components/QuoteCard";
 import AdUnit from "../components/AdUnit.astro";
+import RailAd from "../components/RailAd.astro";
 import { adAfterRow, LIST_AD_SLOTS } from "../utils/ads";
 import BreadcrumbSchema from "../components/schema/BreadcrumbSchema.astro";
 import QuoteSchema from "../components/schema/QuoteSchema.astro";
@@ -157,6 +158,7 @@ const pageDescription = authorBooks.length > 0
       </section>
     )}
 
+    <RailAd show={quotes.length >= 6}>
     <section class="section" aria-label={`كل اقتباسات ${author}`}>
       <div class="section-head">
         <h2>كل الاقتباسات</h2>
@@ -173,6 +175,7 @@ const pageDescription = authorBooks.length > 0
         ))}
       </ul>
     </section>
+    </RailAd>
   </main>
 
   <style>

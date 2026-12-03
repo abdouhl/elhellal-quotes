@@ -3,6 +3,7 @@ export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
 import AdUnit from "../../components/AdUnit.astro";
+import RailAd from "../../components/RailAd.astro";
 import BreadcrumbSchema from "../../components/schema/BreadcrumbSchema.astro";
 import QuoteSchema from "../../components/schema/QuoteSchema.astro";
 import PersonSchema from "../../components/schema/PersonSchema.astro";
@@ -94,6 +95,7 @@ const pageDescription = quote.book
       <a href={`/${encodeURIComponent(quote.authorSlug)}/`}>{quote.author}</a>
     </nav>
 
+    <RailAd>
     <article class="poster theme-night">
       <span class="poster-mark" aria-hidden="true">&ldquo;</span>
       <blockquote class={`poster-text poster-text-${heroSizeTier}`}>{quote.text}</blockquote>
@@ -208,6 +210,7 @@ const pageDescription = quote.book
     )}
 
     {otherQuotes.length >= 3 && <AdUnit slot="8525183818" format="fluid" layout="in-article" className="quote-page-ad" />}
+    </RailAd>
   </main>
 
   <script>

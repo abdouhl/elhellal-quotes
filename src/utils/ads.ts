@@ -15,3 +15,10 @@ export const LIST_AD_SLOTS = {
     book: "8063401737",
     tag: "2288330872",
 } as const;
+
+/**
+ * Sticky desktop side rail (RailAd.astro). Reuses the quote page's responsive
+ * display unit for now. Create a dedicated "rail" display ad in AdSense and put
+ * its ID here so the rail is reported on its own.
+ */
+export const RAIL_AD_SLOT = "2951250905";
