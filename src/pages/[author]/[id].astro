@@ -1,6 +1,6 @@
 ---
-export const prerender = false;
-
+import fs from "node:fs";
+import path from "node:path";
 import Layout from "../../layouts/Layout.astro";
 import AdUnit from "../../components/AdUnit.astro";
 import RailAd from "../../components/RailAd.astro";
@@ -8,36 +8,29 @@ import BreadcrumbSchema from "../../components/schema/BreadcrumbSchema.astro";
 import QuoteSchema from "../../components/schema/QuoteSchema.astro";
 import PersonSchema from "../../components/schema/PersonSchema.astro";
 import { slugifyTag } from "../../utils/tag-slug";
-import { loadQuoteShard } from "../../utils/quote-shard";
 import type { FlatQuote } from "../../types";
 
-const { author: authorParam, id } = Astro.params;
-
-// Precomputed at build time by scripts/generate-quote-indices.ts — this is a
-// single small static-asset fetch (one of a fixed number of shards, not one file
-// per quote) instead of loading all ~15k quotes and scanning for a match on
-// every request, which was blowing the Workers CPU budget.
 type QuotePayload = FlatQuote & { authorQuoteCount: number; otherQuotes: FlatQuote[] };
-const shard = await loadQuoteShard<QuotePayload>("by-id", id as string, Astro);
-const quote: QuotePayload | undefined = shard?.[id as string];
 
-if (!quote) {
-  Astro.response.status = 404;
-  return Astro.rewrite("/404");
+// Prerendered: every quote page is a static asset, so serving one costs no
+// Worker request or CPU (these SSR pages were ~half the account's Workers CPU).
+// Reads the by-id shards scripts/generate-quote-indices.ts writes (prepare-data
+// runs before build) with fs, never via import — Vite would bundle them and run
+// the build out of memory. ~34k pages fit the Workers Paid 100k-asset limit
+// (the free plan's 20k limit is why these used to be SSR).
+export async function getStaticPaths() {
+  const dir = path.join(process.cwd(), "public/_quotes/by-id");
+  const paths: { params: { author: string; id: string }; props: { quote: QuotePayload } }[] = [];
+  for (const file of fs.readdirSync(dir)) {
+    const shard: Record<string, QuotePayload> = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8"));
+    for (const quote of Object.values(shard)) {
+      paths.push({ params: { author: quote.authorSlug, id: quote.id }, props: { quote } });
+    }
+  }
+  return paths;
 }
 
-// Canonicalize to the quote's real author slug so the same quote isn't
-// servable under an unrelated author path.
-if (quote.authorSlug !== authorParam) {
-  return Astro.redirect(
-    `/${encodeURIComponent(quote.authorSlug)}/${encodeURIComponent(quote.id)}/`,
-    301
-  );
-}
-
-// Quotes are immutable, so cache the rendered page for a month (browser + Cloudflare edge).
-// Set only after the 404/redirect branches above so those aren't cached for a month.
-Astro.response.headers.set("Cache-Control", "public, max-age=2592000, s-maxage=2592000");
+const { quote } = Astro.props as { quote: QuotePayload };
 
 const authorUrl = `https://quotes.elhellal.com/${encodeURIComponent(quote.authorSlug)}/`;
 const canonicalUrl = `${authorUrl}${encodeURIComponent(quote.id)}/`;

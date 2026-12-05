@@ -11,9 +11,10 @@ import { SHARD_COUNT, TAG_PAGE_SIZE, shardOf, tagPageKey } from '../src/utils/qu
 // import per request instead of loading the full ~8MB quotes.json and
 // rebuilding indices (including per-quote regex tag extraction) on every
 // Worker invocation. That per-request cost was blowing through Cloudflare's
-// free-tier CPU limit — these routes stay SSR (prerendering all ~15k quote
-// pages would blow the 20,000 static-asset limit instead), but the
-// per-request work now only touches one small precomputed shard.
+// free-tier CPU limit. Tag pages stay SSR (their ?page= pagination can't be
+// static) and only touch one small precomputed shard per request; quote pages
+// are now prerendered from the by-id shards (fine under Workers Paid's 100k
+// static-asset limit).
 //
 // Output is sharded (a fixed number of files, each holding many entries)
 // rather than one file per quote/tag: with ~15k quotes and ~5k qualifying
