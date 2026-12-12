@@ -138,20 +138,20 @@ const breadcrumbs = [
         <span class="section-note">الأكثر إعجاباً من كل كاتب</span>
       </div>
       <ul role="list" class="link-card-grid">
-        {wall.slice(0, 12).map((quote) => (
+        {wall.slice(0, 6).map((quote) => (
           <QuoteCard client:visible quote={quote} />
         ))}
       </ul>
       {/* Between two walls, never inside one: the grid is CSS columns, so a resizing
           ad in it would reflow every card. */}
-      {wall.length > 12 && (
+      {wall.length > 6 && (
         <div class="home-ad">
           <AdUnit slot="9311881217" minHeight={250} mobileMinHeight={280} />
         </div>
       )}
-      {wall.length > 12 && (
+      {wall.length > 6 && (
         <ul role="list" class="link-card-grid">
-          {wall.slice(12).map((quote) => (
+          {wall.slice(6).map((quote) => (
             <QuoteCard client:visible quote={quote} />
           ))}
         </ul>

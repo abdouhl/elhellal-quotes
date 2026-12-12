@@ -202,7 +202,13 @@ const pageDescription = quote.book
       </section>
     )}
 
-    {otherQuotes.length >= 3 && <AdUnit slot="8525183818" format="fluid" layout="in-article" className="quote-page-ad" />}
+    {/* The wrapper is required: as a direct child of <RailAd>, AdUnit's slot="…" prop
+        is read by Astro as a named slot and the ad is silently dropped. */}
+    {otherQuotes.length >= 3 && (
+      <div class="quote-page-ad">
+        <AdUnit slot="8525183818" format="fluid" layout="in-article" />
+      </div>
+    )}
     </RailAd>
   </main>
 
