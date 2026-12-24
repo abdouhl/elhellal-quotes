@@ -288,7 +288,7 @@ function slideDocument(bodyHtml: string): string {
   .cover-by{margin-top:12px;font-size:28px;font-weight:600;color:#6b4a2c}
 
   /* ── Quote slides ── */
-  .quote-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;text-align:right;padding-bottom:40px}
+  .quote-center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:right;padding-bottom:40px}
   .qmark{font-family:"Amiri",serif;font-size:190px;line-height:1;color:#c8703f;opacity:.85;height:84px;overflow:visible}
   .quote{font-family:"Amiri",serif;font-weight:700;color:#2b211a;margin-top:6px}
   .quote.xl{font-size:78px;line-height:1.55}
